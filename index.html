@@ -35,6 +35,27 @@ h2{color:var(--v);font-size:1.75rem;margin-bottom:20px;border-left:6px solid var
 .p img{border-radius:14px}
 a{color:var(--v)}
 footer{background:#10301a;color:#fff;text-align:center;padding:24px 20px;font-size:.9rem}
+
+.hero{position:relative;overflow:hidden;background:linear-gradient(130deg,#0d4a22,#14682f,#2e9e3f,#14682f);background-size:300% 300%;animation:fond 10s ease infinite}
+.hero .w{position:relative}
+.hero .w>*{animation:monte .8s ease both}
+.hero .w>:nth-child(2){animation-delay:.2s}.hero .w>:nth-child(3){animation-delay:.4s}.hero .w>:nth-child(4){animation-delay:.6s}.hero .w>:nth-child(n+5){animation-delay:.8s}
+.hero .w>img{animation:monte .8s ease both,flotte 4s ease-in-out 1s infinite}
+.feuille{position:absolute;top:-30px;width:18px;height:11px;background:#9ad65a;border-radius:100% 0 100% 0;opacity:.6;animation:tombe linear infinite}
+.bande{background-size:33.4% 100%;background:linear-gradient(90deg,var(--r) 33%,var(--j) 33% 66%,var(--vc) 66%,var(--r));background-size:200% 100%;animation:glisse 5s linear infinite}
+.btn{transition:transform .25s,box-shadow .25s}.btn:hover,.btn:active{transform:scale(1.07);box-shadow:0 6px 18px #0004}
+.c{transition:transform .3s,box-shadow .3s}.c:hover,.c:active{transform:translateY(-6px);box-shadow:0 12px 26px #0002}
+.wa{position:fixed;right:16px;bottom:16px;z-index:3;background:#25d366;color:#06301a;font-weight:700;text-decoration:none;padding:13px 18px;border-radius:30px;animation:pulse 2s infinite}
+footer{padding-bottom:90px}
+.js .rv{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.js .rv.vu{opacity:1;transform:none}
+@keyframes fond{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes monte{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes flotte{50%{transform:translateY(-12px)}}
+@keyframes tombe{to{transform:translate(60px,800px) rotate(540deg)}}
+@keyframes glisse{to{background-position:200% 0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #25d366aa}100%{box-shadow:0 0 0 18px #25d36600}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.feuille{display:none}}
 </style>
 </head>
 <body>
@@ -68,5 +89,15 @@ footer{background:#10301a;color:#fff;text-align:center;padding:24px 20px;font-si
 </main>
 <div class="bande"></div>
 <footer>© 2026 Global Agro Consult SARL · Bobo-Dioulasso</footer>
+<a class="wa" href="https://wa.me/22675627248">WhatsApp</a>
+<script>
+var h=document.querySelector('.hero');
+for(var i=0;i<12;i++){var f=document.createElement('span');f.className='feuille';f.style.left=(i*8.3)+'%';f.style.animationDuration=(7+i%5)+'s';f.style.animationDelay=(i*7%11)/2+'s';h.prepend(f)}
+if('IntersectionObserver'in window){
+document.documentElement.classList.add('js');
+var o=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');o.unobserve(e.target);setTimeout(function(){e.target.classList.remove('rv','vu')},1200)}})},{threshold:.1});
+document.querySelectorAll('section h2,section .w>p,.c,.p>*').forEach(function(e){e.classList.add('rv');o.observe(e)});
+}
+</script>
 </body>
 </html>
