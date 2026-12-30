@@ -195,7 +195,7 @@ h1 span{background:linear-gradient(90deg,var(--j),#fff3b0,var(--j));background-s
 #adm{position:fixed;inset:0;z-index:40;background:#05170bd9;overflow:auto;padding:30px 14px}#adm[hidden],#adm [hidden]{display:none}
 .boite{position:relative;max-width:640px;margin:auto;background:var(--f);color:var(--t);border-radius:20px;padding:24px 18px}
 #adm-x{position:absolute;top:12px;right:12px;border:0;background:none;color:inherit;font-size:1.3rem}
-#adm form{display:grid;gap:10px;margin-top:14px}#adm-fiche{display:grid;gap:10px}#adm textarea,#adm input,#adm select{font:inherit;width:100%;padding:12px;border-radius:12px;border:1.5px solid #9db5a2;background:transparent;color:inherit}#adm option{color:#000}
+#adm form{display:grid;gap:10px;margin-top:14px}#adm-corps,#adm-fiche{display:grid;gap:10px}#adm-corps[hidden],#adm-fiche[hidden],#adm-photos[hidden]{display:none}#adm-corps label{display:grid;gap:4px}#adm-actions{display:flex;flex-wrap:wrap;gap:8px}#adm textarea,#adm input,#adm select{font:inherit;width:100%;padding:12px;border-radius:12px;border:1.5px solid #9db5a2;background:transparent;color:inherit}#adm option{color:#000}
 #adm button.ok,.barre button{border:1.5px solid #14682f;border-radius:30px;padding:10px 18px;font-weight:700;background:none;color:inherit}
 #adm button.ok,.barre [aria-pressed=true]{background:#14682f;color:#fff}.barre{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .msg{display:grid;gap:4px;border:1px solid #8884;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}.msg p{white-space:pre-wrap}
@@ -424,14 +424,14 @@ form.addEventListener('input',maj);form.addEventListener('click',function(){setT
 </script>
 <script>
 (function(){var v=document.getElementById('visio'),im=v.querySelector('img'),l=document.createElement('p');l.id='legende';v.appendChild(l);
-new MutationObserver(function(){l.textContent=im.alt}).observe(im,{attributes:true,attributeFilter:['alt']})})();
+new MutationObserver(function(){l.textContent=im.alt.length>90?'':im.alt}).observe(im,{attributes:true,attributeFilter:['alt']})})();
 </script>
 <div id="adm" hidden role="dialog" aria-modal="true" aria-label="Espace administrateur"><div class="boite">
 <button type="button" id="adm-x" aria-label="Fermer">✕</button><h3>Espace administrateur</h3>
 <form id="adm-co"><input name="email" type="email" placeholder="Adresse e-mail" autocomplete="username" required><input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="ok">Se connecter</button></form>
-<div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Photos</button><button type="button" id="adm-out">Déconnexion</button></p>
+<div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Publications</button><button type="button" id="adm-out">Déconnexion</button></p>
 <div id="adm-liste"></div>
-<div id="adm-ph" hidden><h4>Publications</h4><div id="adm-pub"></div><h4 style="margin-top:18px">Ajouter ou modifier</h4><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button><button type="button" id="adm-suppr" class="ok" hidden>Supprimer la publication</button></form><div id="adm-photos"></div></div></div>
+<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Publication"></select><div id="adm-corps" hidden><div id="adm-actions"></div><input name="titre" placeholder="Titre de la nouvelle session"><label>Date de publication<input name="publie" type="date"></label><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende courte des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button></div></form><div id="adm-photos"></div></div></div>
 <p id="adm-info" role="status"></p></div></div>
 <script>
 (function(){
@@ -450,42 +450,43 @@ var url=function(c){return U+'/storage/v1/object/public/photos/'+c};
 window.enregistrer=function(f){var v=function(i){return $('#'+i).value.trim()};
 return api('/rest/v1/demandes',{method:'POST',anonyme:true,headers:{Prefer:'return=minimal'},body:JSON.stringify({nom:v('nom'),telephone:v('tel'),email:v('mail'),adresse:v('adr'),demande:v('dem')})})};
 
-/* photos ajoutées, visibles par tous */
-var fiches={},noms=[];
-function galerie(nom,legende){var i=['session1','session2','session3'].indexOf(nom),a;
-if(i>-1)return $('#session'+(i+1)+' .ga');
-a=[].find.call(document.querySelectorAll('article[data-s]'),function(x){return x.dataset.s===nom});
-if(!a){var f=fiches[nom]||{},pu=el('div','','puces');noms.push(nom);
-a=el('article','','se');a.dataset.s=nom;a.id='session'+(noms.length+3);a.appendChild(el('h3',nom));
-[f.dates,f.duree,f.participants].forEach(function(t){if(t)pu.appendChild(el('span',t))});if(pu.firstChild)a.appendChild(pu);
-[f.description||legende,f.remerciement].forEach(function(t){if(t)a.appendChild(el('p',t))});
-a.appendChild(el('div','','ga ferme'));
+/* publications, visibles par tous */
+var fiches={},noms=[],origine={};
+var fixes={session1:'Boulangerie-pâtisserie à Ouahigouya',session2:'Beurre de karité à Dï',session3:'Riz à Kampti'};
+function textes(a){return [].filter.call(a.children,function(x){return x.tagName==='P'&&!x.querySelector('a')})}
+/* contenu d'origine des trois premières publications */
+Object.keys(fixes).forEach(function(n){var a=document.getElementById(n),pu=[].map.call(a.querySelectorAll('.puces span'),function(x){return x.textContent}),ps=textes(a).map(function(x){return x.textContent.trim()}),
+fin=ps.length>1&&/^Global Agro/.test(ps[ps.length-1])?ps.pop():'',d={titre:a.querySelector('h3').textContent,dates:'',duree:'',participants:'',description:ps.join('\n\n'),remerciement:fin};
+pu.forEach(function(t){d[/^\d+ (jour|mois|semaine)/.test(t)?'duree':/(du |le |20\d\d)/i.test(t)?'dates':'participants']=t});origine[n]=d});
+function valeurs(n){var f=fiches[n]||{},o=origine[n]||{},v={};['titre','publie','dates','duree','participants','description','remerciement'].forEach(function(c){v[c]=f[c]!=null?f[c]:(o[c]||'')});return v}
+function dateFr(d){return new Date(d+'T00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}
+function habiller(a){var n=a.dataset.s||a.id,v=valeurs(n),h=a.querySelector('h3'),pu=a.querySelector('.puces'),lire=a.querySelector('.lire');
+if(fixes[n])h.textContent=v.titre;
+if(!pu){pu=el('div','','puces');h.after(pu)}
+pu.textContent='';[v.publie&&'Publié le '+dateFr(v.publie),v.dates,v.duree,v.participants].forEach(function(t){if(t)pu.appendChild(el('span',t))});pu.hidden=!pu.firstChild;
+if(lire)lire.remove();textes(a).forEach(function(x){x.remove()});
+var av=a.querySelector('.ga');[v.description||a.dataset.legende,v.remerciement].forEach(function(t){(t||'').split(/\n\s*\n/).forEach(function(m){if(m.trim()){var q=el('p',m.trim());q.style.whiteSpace='pre-line';a.insertBefore(q,av)}})});
+window.replier(a)}
+function galerie(nom,legende){if(fixes[nom])return $('#'+nom+' .ga');
+var a=[].find.call(document.querySelectorAll('article[data-s]'),function(x){return x.dataset.s===nom});
+if(!a){noms.push(nom);a=el('article','','se');a.dataset.s=nom;a.dataset.legende=legende||'';a.id='session'+(noms.length+3);a.appendChild(el('h3',nom));a.appendChild(el('div','','ga ferme'));
 var p=el('p'),l=el('a','Demander une formation similaire');p.style.cssText='text-align:center;margin-top:14px';l.href='#demande';
 l.onclick=function(){$('#dem').value='Formation similaire : '+nom+' : '};p.appendChild(l);a.appendChild(p);
-$('#formations .w').appendChild(a);
-var saut=el('a',nom);saut.href='#'+a.id;$('.sauts').appendChild(saut)}
+$('#formations .w').appendChild(a);var saut=el('a',nom);saut.href='#'+a.id;$('.sauts').appendChild(saut)}
 return a.querySelector('.ga')}
-var lire=function(t){return api('/rest/v1/'+t,{anonyme:true}).catch(function(){return[]})};
-Promise.all([lire('sessions?select=*'),lire('photos?select=*&order=id')]).then(function(r){
+/* les plus récentes d'abord ; sans date : à la fin */
+function classer(){var sauts=$('.sauts'),apres=sauts;
+[].slice.call(document.querySelectorAll('#formations article.se')).sort(function(a,b){return valeurs(b.dataset.s||b.id).publie.localeCompare(valeurs(a.dataset.s||a.id).publie)}).forEach(function(a){apres.after(a);apres=a;
+var l=sauts.querySelector('a[href="#'+a.id+'"]');if(l){var f=fiches[a.id];if(fixes[a.id]&&f&&f.titre)l.textContent=f.titre;sauts.appendChild(l)}})}
+var lireBase=function(t){return api('/rest/v1/'+t,{anonyme:true}).catch(function(){return[]})};
+Promise.all([lireBase('sessions?select=*'),lireBase('photos?select=*&order=id')]).then(function(r){
 r[0].forEach(function(f){fiches[f.nom]=f});
-r[1].forEach(function(p){var g=galerie(p.session,p.legende),b=el('button','','ph'),i=el('img');b.type='button';i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);window.brancher(g)});
-[].forEach.call(document.querySelectorAll('#formations article[data-s]'),window.replier);
-appliquer();
-noms.forEach(function(n){var o=el('option',n);o.value=n;fp.session.insertBefore(o,fp.session.options[fp.session.options.length-1])})});
+r[1].forEach(function(p){var g=galerie(p.session,p.legende),b=el('button','','ph'),i=el('img');b.type='button';b.dataset.ajout='1';i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);window.brancher(g)});
+[].forEach.call(document.querySelectorAll('#formations article.se'),habiller);
+classer();appliquer();rouvrir()});
 
 /* masquer, réactiver, supprimer */
-var fixes={session1:'Boulangerie-pâtisserie à Ouahigouya',session2:'Beurre de karité à Dï',session3:'Riz à Kampti'};
 function appliquer(){[].forEach.call(document.querySelectorAll('#formations article.se'),function(a){var f=fiches[a.dataset.s||a.id]||{},cache=!!(f.masque||f.supprime),l=$('.sauts a[href="#'+a.id+'"]');a.hidden=cache;if(l)l.style.display=cache?'none':''})}
-function publications(){var boite=$('#adm-pub');boite.textContent='Chargement…';
-Promise.all([api('/rest/v1/sessions?select=*'),api('/rest/v1/photos?select=session')]).then(function(r){
-var t={},tous=Object.keys(fixes);r[0].forEach(function(f){t[f.nom]=f});
-r[1].map(function(x){return x.session}).concat(Object.keys(t)).forEach(function(n){if(tous.indexOf(n)<0)tous.push(n)});
-boite.textContent='';
-tous.forEach(function(n){var f=t[n]||{};if(f.supprime)return;
-var c=el('div','','pub'),m=el('button',f.masque?'Réactiver':'Masquer','ok');m.type='button';
-m.onclick=function(){m.disabled=true;marquer(n,{masque:!f.masque}).then(publications).catch(function(x){dire(x.message);m.disabled=false})};
-var sup=supprimer(function(){return effacer(n).then(function(){location.reload()})});sup.className='ok';
-c.append(el('b',(fixes[n]||n)+(f.masque?' (masquée)':'')),m,sup);boite.appendChild(c)})}).catch(function(x){boite.textContent=x.message})}
 function marquer(n,v){v.nom=n;return api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(v)}).then(function(){fiches[n]=Object.assign({},fiches[n],v);appliquer()})}
 function effacer(n){var q='=eq.'+encodeURIComponent(n),debut=fixes[n]?marquer(n,{supprime:true}):Promise.resolve();
 return debut.then(function(){return api('/rest/v1/photos?select=*&session'+q)}).then(function(l){
@@ -508,40 +509,49 @@ function messages(){liste.textContent='Chargement…';api('/rest/v1/demandes?sel
 l.forEach(function(m){var c=el('div','','msg'),t=el('a',m.telephone),a=el('a',m.email);t.href='tel:'+m.telephone.replace(/[^+\d]/g,'');a.href='mailto:'+encodeURIComponent(m.email).replace('%40','@');
 c.append(el('b',m.nom),el('small',new Date(m.cree_le).toLocaleString('fr-FR')),el('p',m.demande),t,a);if(m.adresse)c.append(el('span',m.adresse));
 c.append(supprimer(function(){return api('/rest/v1/demandes?id=eq.'+m.id,{method:'DELETE'}).then(function(){c.remove()})}));liste.appendChild(c)})}).catch(function(x){liste.textContent=x.message})}
-function mesPhotos(){photos.textContent='';api('/rest/v1/photos?select=*&order=id.desc').then(function(l){l.forEach(function(f){var c=el('div','','vig'),i=el('img');i.src=url(f.chemin);i.alt=f.legende||'';
+function mesPhotos(n){photos.textContent='';photos.hidden=!n;if(!n)return;
+if(fixes[n])[].forEach.call(document.querySelectorAll('#'+n+' .ph:not([data-ajout]) img'),function(o){var c=el('div','','vig orig'),i=el('img');i.src=o.src;i.alt=o.alt;c.append(i,el('small',"d'origine"));photos.appendChild(c)});
+api('/rest/v1/photos?select=*&order=id.desc&session=eq.'+encodeURIComponent(n)).then(function(l){if(fp.session.value!==n)return;l.forEach(function(f){var c=el('div','','vig'),i=el('img');i.src=url(f.chemin);i.alt=f.legende||'';
 c.append(i,supprimer(function(){return api('/storage/v1/object/photos/'+f.chemin,{method:'DELETE'}).then(function(){return api('/rest/v1/photos?id=eq.'+f.id,{method:'DELETE'})}).then(function(){c.remove();dire('Photo supprimée.')})}));photos.appendChild(c)})}).catch(function(x){dire(x.message)})}
-function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph').setAttribute('aria-pressed',n==='ph');liste.hidden=n!=='msg';$('#adm-ph').hidden=n!=='ph';dire();if(n==='msg')messages();else{publications();mesPhotos()}}
+function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph').setAttribute('aria-pressed',n==='ph');liste.hidden=n!=='msg';$('#adm-ph').hidden=n!=='ph';dire();if(n==='msg')messages();else choix()}
 $('#t-msg').onclick=function(){onglet('msg')};$('#t-ph').onclick=function(){onglet('ph')};
 function reduire(f){return new Promise(function(ok,non){var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var k=Math.min(1,1200/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,'image/jpeg',.8)};i.onerror=function(){non(new Error('Image illisible : '+f.name))};i.src=u})}
-var fp=$('#adm-ajout'),boiteFiche=$('#adm-fiche'),champs=['dates','duree','participants','description','remerciement'];
-var suppr=$('#adm-suppr'),sur=false,filtre=function(n){return '=eq.'+encodeURIComponent(n)},retour={Prefer:'return=representation'};
-suppr.onclick=function(){var v=fp.session.value;
-if(!sur){sur=true;suppr.textContent='Confirmer : supprimer « '+v+' » et ses photos ?';setTimeout(function(){sur=false;suppr.textContent='Supprimer la publication'},4000);return}
-suppr.disabled=true;dire('Suppression…');
-api('/rest/v1/photos?select=*&session'+filtre(v)).then(function(l){
-return l.reduce(function(a,f){return a.then(function(){return api('/storage/v1/object/photos/'+f.chemin,{method:'DELETE'}).then(function(){return api('/rest/v1/photos?id=eq.'+f.id,{method:'DELETE',headers:retour})}).then(function(d){if(!d.length)throw new Error('Suppression refusée par la base.')})})},Promise.resolve())})
-.then(function(){return api('/rest/v1/sessions?nom'+filtre(v),{method:'DELETE'})}).then(function(){location.reload()}).catch(function(x){dire(x.message);suppr.disabled=false})};
+var fp=$('#adm-ajout'),corps=$('#adm-corps'),actions=$('#adm-actions'),champs=['publie','dates','duree','participants','description','remerciement'];
+var filtre=function(n){return '=eq.'+encodeURIComponent(n)},retour={Prefer:'return=representation'},existants=[];
+function recharger(n){try{sessionStorage.setItem('rouvrir',n)}catch(e){}location.reload()}
+function rouvrir(){var n=null;try{n=sessionStorage.getItem('rouvrir');sessionStorage.removeItem('rouvrir')}catch(e){}
+if(n===null||!jeton)return;p.hidden=false;document.body.style.overflow='hidden';vue();onglet('ph');choix(n).then(function(){dire('Modification enregistrée.')})}
+function choix(garder){var v=typeof garder==='string'?garder:'';fp.reset();montrer('');
+return Promise.all([api('/rest/v1/sessions?select=*'),api('/rest/v1/photos?select=session,legende')]).then(function(r){
+r[0].forEach(function(f){fiches[f.nom]=f});existants=Object.keys(fixes);
+r[1].map(function(x){return x.session}).concat(r[0].map(function(f){return f.nom})).forEach(function(n){if(existants.indexOf(n)<0)existants.push(n)});
+var s=fp.session;s.textContent='';var ajout=function(val,t){var o=el('option',t);o.value=val;s.appendChild(o)};
+ajout('','— Choisir une publication —');ajout('__new','+ Nouvelle publication');
+existants.filter(function(n){return !(fiches[n]||{}).supprime}).sort(function(a,b){return valeurs(b).publie.localeCompare(valeurs(a).publie)}).forEach(function(n){ajout(n,(fixes[n]?valeurs(n).titre:n)+((fiches[n]||{}).masque?' (masquée)':''))});
+s.value=v;montrer(s.value)}).catch(function(x){dire(x.message)})}
+function montrer(n){var neuf=n==='__new',vraie=n&&!neuf;corps.hidden=!n;actions.textContent='';
+var v=vraie?valeurs(n):{};champs.forEach(function(c){fp.elements[c].value=v[c]||''});
+fp.titre.value=vraie?(fixes[n]?v.titre:n):'';fp.titre.required=!!n;fp.titre.placeholder='Titre de la publication';
+if(vraie&&!fixes[n]&&!v.description){var a=[].find.call(document.querySelectorAll('article[data-s]'),function(x){return x.dataset.s===n});if(a)fp.description.value=a.dataset.legende||''}
+if(vraie){var f=fiches[n]||{},m=el('button',f.masque?'Réactiver':'Masquer','ok');m.type='button';
+m.onclick=function(){m.disabled=true;marquer(n,{masque:!f.masque}).then(function(){recharger(n)}).catch(function(x){dire(x.message);m.disabled=false})};
+var sup=supprimer(function(){return effacer(n).then(function(){recharger('')})});sup.className='ok';actions.append(m,sup)}
+mesPhotos(vraie?n:'')}
+fp.session.onchange=function(){dire();montrer(fp.session.value)};
 function renommer(ancien,nouveau){
-if(/^session[123]$/.test(nouveau)||[].some.call(fp.session.options,function(o){return o.value===nouveau}))return Promise.reject(new Error('Ce titre existe déjà.'));
 return api('/rest/v1/photos?session'+filtre(ancien),{method:'PATCH',headers:retour,body:JSON.stringify({session:nouveau})}).then(function(d){
-if(d.length)return;return api('/rest/v1/photos?select=id&session'+filtre(ancien)).then(function(l){if(l.length)throw new Error('Renommage refusé : exécutez le nouveau script SQL.')})})}
-fp.session.onchange=function(){var v=fp.session.value,fixe=/^session[123]$/.test(v),f=fiches[v]||{};
-fp.titre.hidden=fixe;fp.titre.required=!fixe;fp.titre.value=fixe?'':v;fp.titre.placeholder=v?'Titre de la publication':'Titre de la nouvelle session';boiteFiche.hidden=fixe;
-suppr.hidden=fixe||!v;sur=false;suppr.textContent='Supprimer la publication';
-champs.forEach(function(c){fp.elements[c].value=f[c]||''})};
-fp.session.onchange();
-fp.onsubmit=function(e){e.preventDefault();var fs=[].slice.call(fp.fichiers.files),ancien=fp.session.value,fixe=/^session[123]$/.test(ancien),s=fixe?ancien:fp.titre.value.trim(),leg=fp.legende.value.trim(),b=fp.querySelector('button.ok:not(#adm-suppr)'),n=0,fiche={nom:s};if(!s)return;
-champs.forEach(function(c){fiche[c]=fp.elements[c].value.trim()});
-var renomme=!fixe&&ancien&&s!==ancien;
-var avecFiche=!boiteFiche.hidden&&(renomme||champs.some(function(c){return fiche[c]||(fiches[ancien]||{})[c]}));
-if(!fs.length&&!avecFiche&&!renomme){dire('Ajoutez des photos ou remplissez les informations.');return}
-b.disabled=true;
-if(renomme&&(fiches[ancien]||{}).masque)fiche.masque=true;
-var ecrire=function(){return avecFiche?api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)}).then(function(){fiches[s]=fiche}):Promise.resolve()};
-var debut=renomme?renommer(ancien,s).then(ecrire).then(function(){return api('/rest/v1/sessions?nom'+filtre(ancien),{method:'DELETE'})}):ecrire();
+if(d.length)return;return api('/rest/v1/photos?select=id&session'+filtre(ancien)).then(function(l){if(l.length)throw new Error('Renommage refusé : exécutez le script SQL.')})})}
+fp.onsubmit=function(e){e.preventDefault();var choisi=fp.session.value,neuf=choisi==='__new',fixe=!!fixes[choisi],titre=fp.titre.value.trim(),s=fixe?choisi:titre,fs=[].slice.call(fp.fichiers.files),leg=fp.legende.value.trim(),b=fp.querySelector('button.ok[type=submit],button.ok:not([type])'),n=0;if(!choisi||!titre)return;
+var renomme=!neuf&&!fixe&&s!==choisi;
+if((neuf||renomme)&&(fixes[s]||existants.indexOf(s)>-1)){dire('Ce titre existe déjà.');return}
+var fiche={nom:s};champs.forEach(function(c){fiche[c]=fp.elements[c].value.trim()});fiche.publie=fiche.publie||null;
+if(fixe)fiche.titre=titre;if(renomme)fiche.masque=!!(fiches[choisi]||{}).masque;
+b.disabled=true;dire('Enregistrement…');
+var ecrire=function(){return api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)})};
+var debut=renomme?renommer(choisi,s).then(ecrire).then(function(){return api('/rest/v1/sessions?nom'+filtre(choisi),{method:'DELETE'})}):ecrire();
 fs.reduce(function(avant,f){return avant.then(function(){dire('Envoi de la photo '+(++n)+' sur '+fs.length+'…');var c=Date.now()+'-'+n+'.jpg';
 return reduire(f).then(function(img){return api('/storage/v1/object/photos/'+c,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:img})}).then(function(){return api('/rest/v1/photos',{method:'POST',body:JSON.stringify({session:s,chemin:c,legende:leg})})})})},debut)
-.then(function(){if(renomme){location.reload();return}fp.reset();fp.session.onchange();mesPhotos();dire('Enregistré. Rechargez la page pour voir le résultat.')}).catch(function(x){dire(x.message)}).then(function(){b.disabled=false})};
+.then(function(){recharger(s)}).catch(function(x){dire(x.message);b.disabled=false})};
 })();
 </script>
 </body>
