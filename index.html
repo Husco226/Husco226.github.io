@@ -201,7 +201,7 @@ h1 span{background:linear-gradient(90deg,var(--j),#fff3b0,var(--j));background-s
 .msg{display:grid;gap:4px;border:1px solid #8884;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}.msg p{white-space:pre-wrap}
 .sup{justify-self:start;border:1px solid var(--r);color:var(--r);background:none;border-radius:10px;padding:4px 12px;font-size:.82rem}
 #adm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:16px}.vig{display:grid;gap:6px}.vig img{aspect-ratio:1;width:100%;object-fit:cover;border-radius:10px}
-#adm-pub .pub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #9db5a255}#adm-pub b{flex:1 1 100%}.se p.court{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.se p.plie{display:none}.lire{border:0;background:none;padding:8px 0;font-weight:700;text-decoration:underline;color:inherit}.se .quand{font-size:.8rem;opacity:.65;margin:-4px 0 10px}#adm-info{margin-top:12px;font-weight:700}
+#adm-pub .pub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #9db5a255}#adm-pub b{flex:1 1 100%}.se p.court{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.se p.plie{display:none}.lire{border:0;background:none;padding:8px 0;font-weight:700;text-decoration:underline;color:inherit}.se .quand{font-size:.8rem;opacity:.65;margin:-4px 0 10px}#adm .fil{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;color:inherit;border:0;border-bottom:1px solid #8884;padding:12px 4px}.fil .av{flex:0 0 44px;height:44px;border-radius:50%;background:#14682f;color:#fff;display:grid;place-items:center;font-weight:700}.fil .tx{flex:1;min-width:0;display:grid}.fil .tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7;font-size:.85rem}.fil.neuf .tx *{font-weight:800;opacity:1}.fil small{font-size:.72rem;text-align:right}.bulle{background:#8882;border-radius:4px 16px 16px 16px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}.msg a.ok{text-decoration:underline;font-weight:700}#adm-apercu{border:2px dashed #8886;border-radius:14px;padding:12px}#adm-apercu img{width:70px;height:70px;object-fit:cover;margin:3px;border-radius:8px}.vig .outils{display:flex;flex-wrap:wrap;gap:4px}#adm-info{margin-top:12px;font-weight:700}
 </style>
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.t=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
 </head>
@@ -374,7 +374,7 @@ v.ontouchend=function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-
 $$('a[data-d]').forEach(function(a){a.addEventListener('click',function(){$('#dem').value=a.dataset.d+' : '})});
 $('#parwa').onclick=function(){var f=$('.fm form');if(!f.reportValidity())return;
 var txt='Bonjour, je suis '+$('#nom').value+'.\nTéléphone : '+$('#tel').value+'\nE-mail : '+$('#mail').value+($('#adr').value?'\nAdresse : '+$('#adr').value:'')+'\nDemande : '+$('#dem').value;
-var u='https://wa.me/22675627249?text='+encodeURIComponent(txt),w=window.open(u,'_blank');if(w)w.opener=null;else location.href=u};
+var u=document.querySelector('.wa').getAttribute('href')+'?text='+encodeURIComponent(txt),w=window.open(u,'_blank');if(w)w.opener=null;else location.href=u};
 
 /* thème jour / nuit */
 $('#theme').onclick=function(){var r=document.documentElement,n=r.dataset.t==='dark'?'light':'dark';r.dataset.t=n;try{localStorage.setItem('theme',n)}catch(e){}};
@@ -429,10 +429,10 @@ new MutationObserver(function(){l.textContent=im.alt.length>90?'':im.alt}).obser
 <div id="adm" hidden role="dialog" aria-modal="true" aria-label="Espace administrateur"><div class="boite">
 <button type="button" id="adm-x" aria-label="Fermer">✕</button><h3>Espace administrateur</h3>
 <form id="adm-co"><input name="email" type="email" placeholder="Adresse e-mail" autocomplete="username" required><input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="ok">Se connecter</button></form>
-<div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Publications</button><button type="button" id="adm-out">Déconnexion</button></p>
+<div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Publications</button><button type="button" id="t-site">Site</button><button type="button" id="t-cpt">Compte</button><button type="button" id="adm-out">Déconnexion</button></p>
 <div id="adm-liste"></div>
-<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Publication"></select><div id="adm-corps" hidden><div id="adm-actions"></div><input name="titre" placeholder="Titre de la nouvelle session"><label>Date de publication<input name="publie" type="date"></label><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende courte des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button></div></form><div id="adm-photos"></div></div></div>
-<p id="adm-info" role="status"></p></div></div>
+<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Publication"></select><div id="adm-corps" hidden><div id="adm-actions"></div><input name="titre" placeholder="Titre de la nouvelle session"><label>Date de publication<input name="publie" type="date"></label><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende courte des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><label style="display:flex;align-items:center"><input type="checkbox" name="brouillon" style="width:auto"> Brouillon (pas encore en ligne)</label><button type="button" class="ok" id="adm-voir">Aperçu</button><div id="adm-apercu" hidden></div><button class="ok">Enregistrer</button></div></form><div id="adm-photos"></div></div></div>
+<form id="adm-site" hidden></form><form id="adm-mdp" hidden><input type="password" name="a" placeholder="Nouveau mot de passe (8 caractères minimum)" autocomplete="new-password" minlength="8" required><input type="password" name="b" placeholder="Confirmer le mot de passe" autocomplete="new-password" required><button class="ok">Changer le mot de passe</button></form><p id="adm-info" role="status"></p></div></div>
 <script>
 (function(){
 var U='https://olhrqvgvyblzzlmzktae.supabase.co',K='sb_publishable_HIb15kRdmROM8NrZYle3Vg_cqkb-yJ2',jeton=null;
@@ -466,7 +466,7 @@ function habiller(a){var n=a.dataset.s||a.id,v=valeurs(n),h=a.querySelector('h3'
 if(fixes[n])h.textContent=v.titre;
 if(!pu){pu=el('div','','puces');h.after(pu)}
 var quand=a.querySelector('.quand');if(!quand){quand=el('div','','quand');h.after(quand)}
-quand.textContent=v.publie?dateFr(v.publie)+' · 🌐':'';quand.style.display=v.publie?'':'none';
+quand.textContent=v.publie?dateFr(v.publie):'';quand.style.display=v.publie?'':'none';
 pu.textContent='';[v.dates,v.duree,v.participants].forEach(function(t){if(t)pu.appendChild(el('span',t))});pu.hidden=!pu.firstChild;
 if(lire)lire.remove();textes(a).forEach(function(x){x.remove()});
 var av=a.querySelector('.ga');[v.description||a.dataset.legende,v.remerciement].forEach(function(t){(t||'').split(/\n\s*\n/).forEach(function(m){if(m.trim()){var q=el('p',m.trim());q.style.whiteSpace='pre-line';a.insertBefore(q,av)}})});
@@ -482,11 +482,18 @@ return a.querySelector('.ga')}
 function classer(){var sauts=$('.sauts'),apres=sauts;
 [].slice.call(document.querySelectorAll('#formations article.se')).sort(function(a,b){return valeurs(b.dataset.s||b.id).publie.localeCompare(valeurs(a.dataset.s||a.id).publie)}).forEach(function(a){apres.after(a);apres=a;
 var l=sauts.querySelector('a[href="#'+a.id+'"]');if(l){var f=fiches[a.id];if(fixes[a.id]&&f&&f.titre)l.textContent=f.titre;sauts.appendChild(l)}})}
+var retirees={};
+Object.keys(fixes).forEach(function(n){[].forEach.call(document.querySelectorAll('#'+n+' .ph'),function(b,i){b.dataset.k='o'+i})});
+function ranger(a){var n=a.dataset.s||a.id,f=fiches[n]||{},g=a.querySelector('.ga'),ordre=f.ordre_photos||[],hors=f.retirees||[];
+var l=[].slice.call(g.children),rang=function(b){var i=ordre.indexOf(b.dataset.k);return i<0?1e6+l.indexOf(b):i};
+retirees[n]=l.filter(function(b){return hors.indexOf(b.dataset.k)>-1});
+l.slice().sort(function(x,y){return rang(x)-rang(y)}).forEach(function(b){if(retirees[n].indexOf(b)>-1)b.remove();else g.appendChild(b)});window.brancher(g)}
 var lireBase=function(t){return api('/rest/v1/'+t,{anonyme:true}).catch(function(){return[]})};
 Promise.all([lireBase('sessions?select=*'),lireBase('photos?select=*&order=id')]).then(function(r){
 r[0].forEach(function(f){fiches[f.nom]=f});
-r[1].forEach(function(p){var g=galerie(p.session,p.legende),b=el('button','','ph'),i=el('img');b.type='button';b.dataset.ajout='1';i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);window.brancher(g)});
-[].forEach.call(document.querySelectorAll('#formations article.se'),habiller);
+r[1].forEach(function(p){var g=galerie(p.session,p.legende),b=el('button','','ph'),i=el('img');b.type='button';b.dataset.k='p'+p.id;i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);window.brancher(g)});
+[].forEach.call(document.querySelectorAll('#formations article.se'),function(a){habiller(a);ranger(a)});
+lireBase('infos?select=*').then(appliquerInfos);
 classer();appliquer();rouvrir()});
 
 /* masquer, réactiver, supprimer */
@@ -509,16 +516,37 @@ $('#adm-out').onclick=function(){sortir();dire('Vous êtes déconnecté.')};
 co.onsubmit=function(e){e.preventDefault();dire('Connexion…');
 api('/auth/v1/token?grant_type=password',{method:'POST',anonyme:true,body:JSON.stringify({email:co.email.value,password:co.mdp.value})}).then(function(d){jeton=d.access_token;try{sessionStorage.setItem('jeton',jeton)}catch(e){}co.reset();dire();vue()}).catch(function(x){dire('Connexion impossible : '+x.message)})};
 function supprimer(action){var b=el('button','Supprimer','sup'),sur=false;b.type='button';b.onclick=function(){if(!sur){sur=true;b.textContent='Confirmer ?';setTimeout(function(){sur=false;b.textContent='Supprimer'},3000);return}b.disabled=true;action().catch(function(x){dire(x.message);b.disabled=false})};return b}
-function messages(){liste.textContent='Chargement…';api('/rest/v1/demandes?select=*&order=cree_le.desc').then(function(l){liste.textContent=l.length?'':'Aucun message pour le moment.';
-l.forEach(function(m){var c=el('div','','msg'),t=el('a',m.telephone),a=el('a',m.email);t.href='tel:'+m.telephone.replace(/[^+\d]/g,'');a.href='mailto:'+encodeURIComponent(m.email).replace('%40','@');
-c.append(el('b',m.nom),el('small',new Date(m.cree_le).toLocaleString('fr-FR')),el('p',m.demande),t,a);if(m.adresse)c.append(el('span',m.adresse));
-c.append(supprimer(function(){return api('/rest/v1/demandes?id=eq.'+m.id,{method:'DELETE'}).then(function(){c.remove()})}));liste.appendChild(c)})}).catch(function(x){liste.textContent=x.message})}
+function compter(l){var n=l.filter(function(m){return !m.lu}).length;$('#t-msg').textContent='Messages'+(n?' ('+n+')':'')}
+function changer(m,v){return api('/rest/v1/demandes?id=eq.'+m.id,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(v)}).then(function(d){if(!d.length)throw new Error('Modification refusée : exécutez admin.sql.');Object.assign(m,v)}).catch(function(x){dire(x.message)})}
+var etats={nouveau:'Nouveau',rappeler:'À rappeler',traite:'Traité'};
+function messages(){liste.textContent='Chargement…';api('/rest/v1/demandes?select=*&order=cree_le.desc').then(boite).catch(function(x){liste.textContent=x.message})}
+function boite(l){compter(l);liste.textContent=l.length?'':'Aucun message pour le moment.';
+l.forEach(function(m){var b=el('button','','fil'+(m.lu?'':' neuf')),t=el('span','','tx');b.type='button';
+t.append(el('b',m.nom),el('span',m.demande));b.append(el('span',(m.nom||'?').charAt(0).toUpperCase(),'av'),t,el('small',new Date(m.cree_le).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+etats[m.statut||'nouveau']));
+b.onclick=function(){ouvrir(m,l)};liste.appendChild(b)})}
+function ouvrir(m,l){dire();liste.textContent='';if(!m.lu)changer(m,{lu:true}).then(function(){compter(l)});
+var r=el('button','← Retour','sup'),c=el('div','','msg'),st=el('select'),num=m.telephone.replace(/\D/g,'');r.type='button';r.onclick=function(){boite(l)};
+if(num.length===8)num='226'+num;else num=num.replace(/^00/,'');
+Object.keys(etats).forEach(function(k){var o=el('option',etats[k]);o.value=k;st.appendChild(o)});st.value=m.statut||'nouveau';st.onchange=function(){changer(m,{statut:st.value})};
+var lien=function(t,h){var a=el('a',t,'ok');a.href=h;a.target='_blank';a.rel='noopener';return a};
+c.append(el('b',m.nom),el('small',new Date(m.cree_le).toLocaleString('fr-FR')),el('div',m.demande,'bulle'));if(m.adresse)c.append(el('span',m.adresse));
+c.append(lien('Répondre par WhatsApp','https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour '+m.nom+', Global Agro Consult SARL a bien reçu votre demande.')),lien('Appeler '+m.telephone,'tel:'+m.telephone.replace(/[^+\d]/g,'')),lien('Écrire à '+m.email,'mailto:'+encodeURIComponent(m.email).replace('%40','@')),st,
+supprimer(function(){return api('/rest/v1/demandes?id=eq.'+m.id,{method:'DELETE'}).then(function(){l.splice(l.indexOf(m),1);boite(l)})}));liste.appendChild(c)}
 function mesPhotos(n){photos.textContent='';photos.hidden=!n;if(!n)return;
-if(fixes[n])[].forEach.call(document.querySelectorAll('#'+n+' .ph:not([data-ajout]) img'),function(o){var c=el('div','','vig orig'),i=el('img');i.src=o.src;i.alt=o.alt;c.append(i,el('small',"d'origine"));photos.appendChild(c)});
-api('/rest/v1/photos?select=*&order=id.desc&session=eq.'+encodeURIComponent(n)).then(function(l){if(fp.session.value!==n)return;l.forEach(function(f){var c=el('div','','vig'),i=el('img');i.src=url(f.chemin);i.alt=f.legende||'';
-c.append(i,supprimer(function(){return api('/storage/v1/object/photos/'+f.chemin,{method:'DELETE'}).then(function(){return api('/rest/v1/photos?id=eq.'+f.id,{method:'DELETE'})}).then(function(){c.remove();dire('Photo supprimée.')})}));photos.appendChild(c)})}).catch(function(x){dire(x.message)})}
-function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph').setAttribute('aria-pressed',n==='ph');liste.hidden=n!=='msg';$('#adm-ph').hidden=n!=='ph';dire();if(n==='msg')messages();else choix()}
-$('#t-msg').onclick=function(){onglet('msg')};$('#t-ph').onclick=function(){onglet('ph')};
+var a=fixes[n]?document.getElementById(n):[].find.call(document.querySelectorAll('article[data-s]'),function(x){return x.dataset.s===n});if(!a)return;
+var vues=[].slice.call(a.querySelectorAll('.ga .ph')),cles=vues.map(function(b){return b.dataset.k}),hors=((fiches[n]||{}).retirees||[]).slice();
+function garder(v){marquer(n,v).then(function(){recharger(n)}).catch(function(x){dire(x.message)})}
+function bouton(t,f){var b=el('button',t,'sup');b.type='button';b.onclick=f;return b}
+function placer(i,j){var o=cles.slice();o.splice(j,0,o.splice(i,1)[0]);garder({ordre_photos:o})}
+vues.concat(retirees[n]||[]).forEach(function(ph,i){var k=ph.dataset.k,cache=i>=vues.length,c=el('div','','vig'),img=el('img'),o=el('div','','outils');img.src=ph.querySelector('img').src;
+if(cache){img.style.opacity=.35;o.append(bouton('Remettre',function(){garder({retirees:hors.filter(function(x){return x!==k})})}))}
+else{if(i)o.append(bouton('★ 1re',function(){placer(i,0)}),bouton('◀',function(){placer(i,i-1)}));if(i<vues.length-1)o.append(bouton('▶',function(){placer(i,i+1)}));
+if(k[0]==='o')o.append(bouton('Retirer',function(){garder({retirees:hors.concat(k)})}));
+else o.append(supprimer(function(){var id=k.slice(1);return api('/rest/v1/photos?select=chemin&id=eq.'+id).then(function(l){return api('/storage/v1/object/photos/'+l[0].chemin,{method:'DELETE'})}).then(function(){return api('/rest/v1/photos?id=eq.'+id,{method:'DELETE'})}).then(function(){recharger(n)})}))}
+c.append(img,o);photos.appendChild(c)})}
+function onglet(n){var z={msg:liste,ph:$('#adm-ph'),site:$('#adm-site'),cpt:$('#adm-mdp')};Object.keys(z).forEach(function(k){$('#t-'+k).setAttribute('aria-pressed',k===n);z[k].hidden=k!==n});dire();
+if(n==='msg')messages();if(n==='ph')choix();if(n==='site')formSite()}
+['msg','ph','site','cpt'].forEach(function(n){$('#t-'+n).onclick=function(){onglet(n)}});
 function reduire(f){return new Promise(function(ok,non){var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var k=Math.min(1,1200/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,'image/jpeg',.8)};i.onerror=function(){non(new Error('Image illisible : '+f.name))};i.src=u})}
 var fp=$('#adm-ajout'),corps=$('#adm-corps'),actions=$('#adm-actions'),champs=['publie','dates','duree','participants','description','remerciement'];
 var filtre=function(n){return '=eq.'+encodeURIComponent(n)},retour={Prefer:'return=representation'},existants=[];
@@ -535,9 +563,9 @@ existants.filter(function(n){return !(fiches[n]||{}).supprime}).sort(function(a,
 s.value=v;montrer(s.value)}).catch(function(x){dire(x.message)})}
 function montrer(n){var neuf=n==='__new',vraie=n&&!neuf;corps.hidden=!n;actions.textContent='';
 var v=vraie?valeurs(n):{};champs.forEach(function(c){fp.elements[c].value=v[c]||''});
-fp.titre.value=vraie?(fixes[n]?v.titre:n):'';fp.titre.required=!!n;fp.titre.placeholder='Titre de la publication';
+fp.brouillon.checked=!!(fiches[n]||{}).masque;$('#adm-apercu').hidden=true;fp.titre.value=vraie?(fixes[n]?v.titre:n):'';fp.titre.required=!!n;fp.titre.placeholder='Titre de la publication';
 if(vraie&&!fixes[n]&&!v.description){var a=[].find.call(document.querySelectorAll('article[data-s]'),function(x){return x.dataset.s===n});if(a)fp.description.value=a.dataset.legende||''}
-if(vraie){var f=fiches[n]||{},m=el('button',f.masque?'Réactiver':'Masquer','ok');m.type='button';
+if(vraie){var f=fiches[n]||{},m=el('button',f.masque?'Publier':'Masquer','ok');m.type='button';
 m.onclick=function(){m.disabled=true;marquer(n,{masque:!f.masque}).then(function(){recharger(n)}).catch(function(x){dire(x.message);m.disabled=false})};
 var sup=supprimer(function(){return effacer(n).then(function(){recharger('')})});sup.className='ok';actions.append(m,sup)}
 mesPhotos(vraie?n:'')}
@@ -549,13 +577,37 @@ fp.onsubmit=function(e){e.preventDefault();var choisi=fp.session.value,neuf=choi
 var renomme=!neuf&&!fixe&&s!==choisi;
 if((neuf||renomme)&&(fixes[s]||existants.indexOf(s)>-1)){dire('Ce titre existe déjà.');return}
 var fiche={nom:s};champs.forEach(function(c){fiche[c]=fp.elements[c].value.trim()});fiche.publie=fiche.publie||null;
-if(fixe)fiche.titre=titre;if(renomme)fiche.masque=!!(fiches[choisi]||{}).masque;
+if(fixe)fiche.titre=titre;fiche.masque=fp.brouillon.checked;
+if(renomme){var av=fiches[choisi]||{};fiche.ordre_photos=av.ordre_photos||null;fiche.retirees=av.retirees||null}
 b.disabled=true;dire('Enregistrement…');
 var ecrire=function(){return api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)})};
 var debut=renomme?renommer(choisi,s).then(ecrire).then(function(){return api('/rest/v1/sessions?nom'+filtre(choisi),{method:'DELETE'})}):ecrire();
 fs.reduce(function(avant,f){return avant.then(function(){dire('Envoi de la photo '+(++n)+' sur '+fs.length+'…');var c=Date.now()+'-'+n+'.jpg';
 return reduire(f).then(function(img){return api('/storage/v1/object/photos/'+c,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:img})}).then(function(){return api('/rest/v1/photos',{method:'POST',body:JSON.stringify({session:s,chemin:c,legende:leg})})})})},debut)
 .then(function(){recharger(s)}).catch(function(x){dire(x.message);b.disabled=false})};
+$('#adm-voir').onclick=function(){var z=$('#adm-apercu');z.hidden=false;z.textContent='';
+z.append(el('h3',fp.titre.value||'(sans titre)'));if(fp.publie.value)z.append(el('small',dateFr(fp.publie.value)));
+var pu=el('div','','puces');['dates','duree','participants'].forEach(function(c){if(fp[c].value)pu.append(el('span',fp[c].value))});z.append(pu);
+['description','remerciement'].forEach(function(c){if(fp[c].value){var q=el('p',fp[c].value);q.style.whiteSpace='pre-line';z.append(q)}});
+var a=[].find.call(document.querySelectorAll('#formations article.se'),function(x){return (x.dataset.s||x.id)===fp.session.value});
+var src=a?[].map.call(a.querySelectorAll('.ga img'),function(x){return x.src}):[];
+src.concat([].map.call(fp.fichiers.files,function(f){return URL.createObjectURL(f)})).forEach(function(u){var i=el('img');i.src=u;z.append(i)})};
+var fs2=$('#adm-site');
+function formSite(){fs2.textContent='';champsSite().forEach(function(c){var l=el('label',c.nom),t=el('textarea');t.name=c.cle;t.rows=c.liste?6:2;t.value=c.lire();l.style.display='grid';l.append(t);fs2.append(l)});var b=el('button','Enregistrer les informations','ok');fs2.append(b)}
+fs2.onsubmit=function(e){e.preventDefault();var l=champsSite().map(function(c){return{cle:c.cle,valeur:fs2.elements[c.cle].value.trim()}}).filter(function(x){return x.valeur});dire('Enregistrement…');
+api('/rest/v1/infos?on_conflict=cle',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(l)}).then(function(){appliquerInfos(l);dire('Informations mises à jour.')}).catch(function(x){dire(x.message)})};
+var fm=$('#adm-mdp');fm.onsubmit=function(e){e.preventDefault();if(fm.a.value!==fm.b.value){dire('Les deux mots de passe sont différents.');return}
+api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:fm.a.value})}).then(function(){fm.reset();dire('Mot de passe changé.')}).catch(function(x){dire(x.message)})};
+function champsSite(){var q=function(x){return document.querySelector(x)},tous=function(x){return document.querySelectorAll(x)},l=[];
+function texte(cle,nom,e){l.push({cle:cle,nom:nom,lire:function(){return e.innerText.trim()},ecrire:function(v){e.textContent=v;e.style.whiteSpace='pre-line'}})}
+[].slice.call(tous('#contact .l a'),0,4).forEach(function(a,i){l.push({cle:'contact'+i,nom:['Téléphone 1','Téléphone 2','WhatsApp','E-mail'][i],lire:function(){return a.textContent},ecrire:function(v){a.textContent=v;var n=v.replace(/[^+\d]/g,'');
+if(i<2)a.href='tel:'+n;else if(i===3)a.href='mailto:'+v;else{var h='https://wa.me/'+n.replace('+','');[].forEach.call(tous('a[href^="https://wa.me/22"],.wa,#contact .wsp+a'),function(x){x.href=h})}}})});
+texte('siege','Adresse du siège',q('#contact .g>.c:nth-child(2) p'));texte('tougan','Bureau de Tougan',q('#contact .g>.c:nth-child(3) p'));
+texte('apropos','À propos',q('#apropos .tete p'));
+[].forEach.call(tous('#domaines .dom'),function(d,i){texte('dom'+i+'t','Domaine '+(i+1)+' : titre',d.querySelector('h3'));var u=d.querySelector('ul');
+l.push({cle:'dom'+i,nom:'Domaine '+(i+1)+' : une activité par ligne',liste:1,lire:function(){return [].map.call(u.children,function(x){return x.textContent}).join('\n')},ecrire:function(v){u.textContent='';v.split('\n').forEach(function(t){if(t.trim())u.appendChild(el('li',t.trim()))})}})});
+texte('promo_nom','Nom du promoteur',q('#promoteur h3'));texte('promo_texte','Présentation du promoteur',q('#promoteur h3+p'));texte('promo_citation','Citation',q('#promoteur .citation'));return l}
+function appliquerInfos(l){champsSite().forEach(function(c){var x=l.find(function(y){return y.cle===c.cle});if(x)c.ecrire(x.valeur)})}
 })();
 </script>
 </body>
