@@ -425,7 +425,7 @@ new MutationObserver(function(){l.textContent=im.alt}).observe(im,{attributes:tr
 <form id="adm-co"><input name="email" type="email" placeholder="Adresse e-mail" autocomplete="username" required><input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="ok">Se connecter</button></form>
 <div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Photos</button><button type="button" id="adm-out">Déconnexion</button></p>
 <div id="adm-liste"></div>
-<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button></form><div id="adm-photos"></div></div></div>
+<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button><button type="button" id="adm-suppr" class="ok" hidden>Supprimer la publication</button></form><div id="adm-photos"></div></div></div>
 <p id="adm-info" role="status"></p></div></div>
 <script>
 (function(){
@@ -487,19 +487,33 @@ function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph')
 $('#t-msg').onclick=function(){onglet('msg')};$('#t-ph').onclick=function(){onglet('ph')};
 function reduire(f){return new Promise(function(ok,non){var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var k=Math.min(1,1200/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,'image/jpeg',.8)};i.onerror=function(){non(new Error('Image illisible : '+f.name))};i.src=u})}
 var fp=$('#adm-ajout'),boiteFiche=$('#adm-fiche'),champs=['dates','duree','participants','description','remerciement'];
+var suppr=$('#adm-suppr'),sur=false,filtre=function(n){return '=eq.'+encodeURIComponent(n)},retour={Prefer:'return=representation'};
+suppr.onclick=function(){var v=fp.session.value;
+if(!sur){sur=true;suppr.textContent='Confirmer : supprimer « '+v+' » et ses photos ?';setTimeout(function(){sur=false;suppr.textContent='Supprimer la publication'},4000);return}
+suppr.disabled=true;dire('Suppression…');
+api('/rest/v1/photos?select=*&session'+filtre(v)).then(function(l){
+return l.reduce(function(a,f){return a.then(function(){return api('/storage/v1/object/photos/'+f.chemin,{method:'DELETE'}).then(function(){return api('/rest/v1/photos?id=eq.'+f.id,{method:'DELETE',headers:retour})}).then(function(d){if(!d.length)throw new Error('Suppression refusée par la base.')})})},Promise.resolve())})
+.then(function(){return api('/rest/v1/sessions?nom'+filtre(v),{method:'DELETE'})}).then(function(){location.reload()}).catch(function(x){dire(x.message);suppr.disabled=false})};
+function renommer(ancien,nouveau){
+if(/^session[123]$/.test(nouveau)||[].some.call(fp.session.options,function(o){return o.value===nouveau}))return Promise.reject(new Error('Ce titre existe déjà.'));
+return api('/rest/v1/photos?session'+filtre(ancien),{method:'PATCH',headers:retour,body:JSON.stringify({session:nouveau})}).then(function(d){
+if(d.length)return;return api('/rest/v1/photos?select=id&session'+filtre(ancien)).then(function(l){if(l.length)throw new Error('Renommage refusé : exécutez le nouveau script SQL.')})})}
 fp.session.onchange=function(){var v=fp.session.value,fixe=/^session[123]$/.test(v),f=fiches[v]||{};
-fp.titre.hidden=v!=='';fp.titre.required=!fp.titre.hidden;boiteFiche.hidden=fixe;
+fp.titre.hidden=fixe;fp.titre.required=!fixe;fp.titre.value=fixe?'':v;fp.titre.placeholder=v?'Titre de la publication':'Titre de la nouvelle session';boiteFiche.hidden=fixe;
+suppr.hidden=fixe||!v;sur=false;suppr.textContent='Supprimer la publication';
 champs.forEach(function(c){fp.elements[c].value=f[c]||''})};
 fp.session.onchange();
-fp.onsubmit=function(e){e.preventDefault();var fs=[].slice.call(fp.fichiers.files),s=fp.session.value||fp.titre.value.trim(),leg=fp.legende.value.trim(),b=fp.querySelector('button.ok'),n=0,fiche={nom:s};if(!s)return;
+fp.onsubmit=function(e){e.preventDefault();var fs=[].slice.call(fp.fichiers.files),ancien=fp.session.value,fixe=/^session[123]$/.test(ancien),s=fixe?ancien:fp.titre.value.trim(),leg=fp.legende.value.trim(),b=fp.querySelector('button.ok:not(#adm-suppr)'),n=0,fiche={nom:s};if(!s)return;
 champs.forEach(function(c){fiche[c]=fp.elements[c].value.trim()});
-var avecFiche=!boiteFiche.hidden&&champs.some(function(c){return fiche[c]});
-if(!fs.length&&!avecFiche){dire('Ajoutez des photos ou remplissez les informations.');return}
+var renomme=!fixe&&ancien&&s!==ancien;
+var avecFiche=!boiteFiche.hidden&&(renomme||champs.some(function(c){return fiche[c]||(fiches[ancien]||{})[c]}));
+if(!fs.length&&!avecFiche&&!renomme){dire('Ajoutez des photos ou remplissez les informations.');return}
 b.disabled=true;
-var debut=avecFiche?api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)}).then(function(){fiches[s]=fiche}):Promise.resolve();
+var ecrire=function(){return avecFiche?api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)}).then(function(){fiches[s]=fiche}):Promise.resolve()};
+var debut=renomme?renommer(ancien,s).then(ecrire).then(function(){return api('/rest/v1/sessions?nom'+filtre(ancien),{method:'DELETE'})}):ecrire();
 fs.reduce(function(avant,f){return avant.then(function(){dire('Envoi de la photo '+(++n)+' sur '+fs.length+'…');var c=Date.now()+'-'+n+'.jpg';
 return reduire(f).then(function(img){return api('/storage/v1/object/photos/'+c,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:img})}).then(function(){return api('/rest/v1/photos',{method:'POST',body:JSON.stringify({session:s,chemin:c,legende:leg})})})})},debut)
-.then(function(){fp.reset();fp.session.onchange();mesPhotos();dire('Enregistré. Rechargez la page pour voir le résultat.')}).catch(function(x){dire(x.message)}).then(function(){b.disabled=false})};
+.then(function(){if(renomme){location.reload();return}fp.reset();fp.session.onchange();mesPhotos();dire('Enregistré. Rechargez la page pour voir le résultat.')}).catch(function(x){dire(x.message)}).then(function(){b.disabled=false})};
 })();
 </script>
 </body>
