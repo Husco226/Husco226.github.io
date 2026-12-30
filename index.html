@@ -195,7 +195,7 @@ h1 span{background:linear-gradient(90deg,var(--j),#fff3b0,var(--j));background-s
 #adm{position:fixed;inset:0;z-index:40;background:#05170bd9;overflow:auto;padding:30px 14px}#adm[hidden],#adm [hidden]{display:none}
 .boite{position:relative;max-width:640px;margin:auto;background:var(--f);color:var(--t);border-radius:20px;padding:24px 18px}
 #adm-x{position:absolute;top:12px;right:12px;border:0;background:none;color:inherit;font-size:1.3rem}
-#adm form{display:grid;gap:10px;margin-top:14px}#adm input,#adm select{font:inherit;width:100%;padding:12px;border-radius:12px;border:1.5px solid #9db5a2;background:transparent;color:inherit}#adm option{color:#000}
+#adm form{display:grid;gap:10px;margin-top:14px}#adm-fiche{display:grid;gap:10px}#adm textarea,#adm input,#adm select{font:inherit;width:100%;padding:12px;border-radius:12px;border:1.5px solid #9db5a2;background:transparent;color:inherit}#adm option{color:#000}
 #adm button.ok,.barre button{border:1.5px solid #14682f;border-radius:30px;padding:10px 18px;font-weight:700;background:none;color:inherit}
 #adm button.ok,.barre [aria-pressed=true]{background:#14682f;color:#fff}.barre{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .msg{display:grid;gap:4px;border:1px solid #8884;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}.msg p{white-space:pre-wrap}
@@ -350,10 +350,14 @@ $$('.c').forEach(function(c){c.onmousemove=function(e){var r=c.getBoundingClient
 var v=$('#visio'),vi=v.querySelector('img'),lot=[],pos=0,x0=null;
 window.ouvrirPhotos=function(im,n){if(!v.showModal)return;lot=im;voir(n);v.showModal();document.body.style.overflow='hidden'};
 function voir(n){pos=(n+lot.length)%lot.length;vi.src=lot[pos].src;vi.alt=lot[pos].alt;vi.style.animation='none';vi.offsetWidth;vi.style.animation='';$('#num').textContent=(pos+1)+' / '+lot.length}
-$$('.ga').forEach(function(g){var im=[].slice.call(g.querySelectorAll('img'));
-im.forEach(function(i,n){i.parentNode.onclick=function(){if(!v.showModal)return;lot=im;voir(n);v.showModal();document.body.style.overflow='hidden'}});
-var b=document.createElement('button');b.className='btn voir';var txt='Voir les '+im.length+' photos';b.textContent=txt;g.after(b);
-b.onclick=function(){var f=g.classList.toggle('ferme');b.textContent=f?'Voir les '+g.querySelectorAll('img').length+' photos':'Réduire la galerie';if(f)g.parentNode.scrollIntoView()}});
+window.brancher=function(g){var im=[].slice.call(g.querySelectorAll('img'));
+im.forEach(function(x,n){x.parentNode.onclick=function(){window.ouvrirPhotos(im,n)}});
+var b=g.nextElementSibling;
+if(!b||!b.classList.contains('voir')){b=document.createElement('button');b.type='button';b.className='btn voir';g.after(b);
+b.onclick=function(){var f=g.classList.toggle('ferme');texte();if(f)g.parentNode.scrollIntoView()}}
+function texte(){var r=g.querySelectorAll('img').length-4;b.hidden=r<1;b.textContent=g.classList.contains('ferme')?'Voir les '+r+(r>1?' autres photos':' autre photo'):'Réduire la galerie'}
+texte()};
+$$('.ga').forEach(window.brancher);
 $('#fermer').onclick=function(){v.close()};v.onclose=function(){document.body.style.overflow=''};
 $('#prec').onclick=function(){voir(pos-1)};$('#suiv').onclick=function(){voir(pos+1)};
 v.onclick=function(e){if(e.target===v)v.close()};
@@ -421,7 +425,7 @@ new MutationObserver(function(){l.textContent=im.alt}).observe(im,{attributes:tr
 <form id="adm-co"><input name="email" type="email" placeholder="Adresse e-mail" autocomplete="username" required><input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="ok">Se connecter</button></form>
 <div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Photos</button><button type="button" id="adm-out">Déconnexion</button></p>
 <div id="adm-liste"></div>
-<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><input name="legende" placeholder="Légende (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple required><button class="ok">Ajouter les photos</button></form><div id="adm-photos"></div></div></div>
+<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button></form><div id="adm-photos"></div></div></div>
 <p id="adm-info" role="status"></p></div></div>
 <script>
 (function(){
@@ -441,14 +445,25 @@ window.enregistrer=function(f){var v=function(i){return $('#'+i).value.trim()};
 return api('/rest/v1/demandes',{method:'POST',anonyme:true,headers:{Prefer:'return=minimal'},body:JSON.stringify({nom:v('nom'),telephone:v('tel'),email:v('mail'),adresse:v('adr'),demande:v('dem')})})};
 
 /* photos ajoutées, visibles par tous */
-function galerie(nom){var i=['session1','session2','session3'].indexOf(nom),a;
+var fiches={},noms=[];
+function galerie(nom,legende){var i=['session1','session2','session3'].indexOf(nom),a;
 if(i>-1)return $('#session'+(i+1)+' .ga');
 a=[].find.call(document.querySelectorAll('article[data-s]'),function(x){return x.dataset.s===nom});
-if(!a){a=el('article','','se');a.dataset.s=nom;a.appendChild(el('h3',nom));a.appendChild(el('div','','ga'));$('#formations .w').appendChild(a)}
+if(!a){var f=fiches[nom]||{},pu=el('div','','puces');noms.push(nom);
+a=el('article','','se');a.dataset.s=nom;a.id='session'+(noms.length+3);a.appendChild(el('h3',nom));
+[f.dates,f.duree,f.participants].forEach(function(t){if(t)pu.appendChild(el('span',t))});if(pu.firstChild)a.appendChild(pu);
+[f.description||legende,f.remerciement].forEach(function(t){if(t)a.appendChild(el('p',t))});
+a.appendChild(el('div','','ga ferme'));
+var p=el('p'),l=el('a','Demander une formation similaire');p.style.cssText='text-align:center;margin-top:14px';l.href='#demande';
+l.onclick=function(){$('#dem').value='Formation similaire : '+nom+' : '};p.appendChild(l);a.appendChild(p);
+$('#formations .w').appendChild(a);
+var saut=el('a',nom);saut.href='#'+a.id;$('.sauts').appendChild(saut)}
 return a.querySelector('.ga')}
-function brancher(g){var im=[].slice.call(g.querySelectorAll('img'));im.forEach(function(x,n){x.parentNode.onclick=function(){window.ouvrirPhotos(im,n)}});
-var b=g.nextElementSibling;if(b&&b.classList.contains('voir')&&g.classList.contains('ferme'))b.textContent='Voir les '+im.length+' photos'}
-api('/rest/v1/photos?select=*&order=id',{anonyme:true}).then(function(l){l.forEach(function(p){var g=galerie(p.session),b=el('button','','ph'),i=el('img');b.type='button';i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);brancher(g)})}).catch(function(){});
+var lire=function(t){return api('/rest/v1/'+t,{anonyme:true}).catch(function(){return[]})};
+Promise.all([lire('sessions?select=*'),lire('photos?select=*&order=id')]).then(function(r){
+r[0].forEach(function(f){fiches[f.nom]=f});
+r[1].forEach(function(p){var g=galerie(p.session,p.legende),b=el('button','','ph'),i=el('img');b.type='button';i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);window.brancher(g)});
+noms.forEach(function(n){var o=el('option',n);o.value=n;fp.session.insertBefore(o,fp.session.options[fp.session.options.length-1])})});
 
 /* panneau administrateur */
 var p=$('#adm'),co=$('#adm-co'),zone=$('#adm-zone'),info=$('#adm-info'),liste=$('#adm-liste'),photos=$('#adm-photos');
@@ -471,11 +486,20 @@ c.append(i,supprimer(function(){return api('/storage/v1/object/photos/'+f.chemin
 function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph').setAttribute('aria-pressed',n==='ph');liste.hidden=n!=='msg';$('#adm-ph').hidden=n!=='ph';dire();if(n==='msg')messages();else mesPhotos()}
 $('#t-msg').onclick=function(){onglet('msg')};$('#t-ph').onclick=function(){onglet('ph')};
 function reduire(f){return new Promise(function(ok,non){var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var k=Math.min(1,1200/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,'image/jpeg',.8)};i.onerror=function(){non(new Error('Image illisible : '+f.name))};i.src=u})}
-var fp=$('#adm-ajout');fp.session.onchange=function(){fp.titre.hidden=fp.session.value!=='';fp.titre.required=!fp.titre.hidden};
-fp.onsubmit=function(e){e.preventDefault();var fs=[].slice.call(fp.fichiers.files),s=fp.session.value||fp.titre.value.trim(),leg=fp.legende.value.trim(),b=fp.querySelector('button'),n=0;if(!s)return;b.disabled=true;
+var fp=$('#adm-ajout'),boiteFiche=$('#adm-fiche'),champs=['dates','duree','participants','description','remerciement'];
+fp.session.onchange=function(){var v=fp.session.value,fixe=/^session[123]$/.test(v),f=fiches[v]||{};
+fp.titre.hidden=v!=='';fp.titre.required=!fp.titre.hidden;boiteFiche.hidden=fixe;
+champs.forEach(function(c){fp.elements[c].value=f[c]||''})};
+fp.session.onchange();
+fp.onsubmit=function(e){e.preventDefault();var fs=[].slice.call(fp.fichiers.files),s=fp.session.value||fp.titre.value.trim(),leg=fp.legende.value.trim(),b=fp.querySelector('button.ok'),n=0,fiche={nom:s};if(!s)return;
+champs.forEach(function(c){fiche[c]=fp.elements[c].value.trim()});
+var avecFiche=!boiteFiche.hidden&&champs.some(function(c){return fiche[c]});
+if(!fs.length&&!avecFiche){dire('Ajoutez des photos ou remplissez les informations.');return}
+b.disabled=true;
+var debut=avecFiche?api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)}).then(function(){fiches[s]=fiche}):Promise.resolve();
 fs.reduce(function(avant,f){return avant.then(function(){dire('Envoi de la photo '+(++n)+' sur '+fs.length+'…');var c=Date.now()+'-'+n+'.jpg';
-return reduire(f).then(function(img){return api('/storage/v1/object/photos/'+c,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:img})}).then(function(){return api('/rest/v1/photos',{method:'POST',body:JSON.stringify({session:s,chemin:c,legende:leg})})})})},Promise.resolve())
-.then(function(){fp.reset();fp.titre.hidden=true;mesPhotos();dire('Photos ajoutées. Rechargez la page pour les voir sur le site.')}).catch(function(x){dire(x.message)}).then(function(){b.disabled=false})};
+return reduire(f).then(function(img){return api('/storage/v1/object/photos/'+c,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:img})}).then(function(){return api('/rest/v1/photos',{method:'POST',body:JSON.stringify({session:s,chemin:c,legende:leg})})})})},debut)
+.then(function(){fp.reset();fp.session.onchange();mesPhotos();dire('Enregistré. Rechargez la page pour voir le résultat.')}).catch(function(x){dire(x.message)}).then(function(){b.disabled=false})};
 })();
 </script>
 </body>
