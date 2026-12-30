@@ -143,16 +143,19 @@ dialog button:hover{background:var(--j);color:#000}
 body,.c,.se,.chiffres div,.fm form,.alt,.ch input,.ch textarea{transition:background-color .4s,color .4s,border-color .3s,box-shadow .3s,transform .35s var(--e)}
 h1 span{background:linear-gradient(90deg,var(--j),#fff3b0,var(--j));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 4s linear infinite}
 @keyframes brille{to{background-position:-200% 0}}
-.bande{overflow:hidden;padding:30px 0 0;color:var(--v);font:700 1.05rem "Titre",Georgia,serif}
-.bande div{display:flex;width:max-content;animation:defile 28s linear infinite}.bande:hover div{animation-play-state:paused}
-.bande span{padding:0 22px;white-space:nowrap}.bande span:after{content:"🌾";margin-left:44px}
-@keyframes defile{to{transform:translateX(-50%)}}
 .choix{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .choix button{border:1.5px solid #9db5a2;background:none;color:inherit;border-radius:30px;padding:7px 14px;font-size:.85rem;font-weight:600;transition:.25s}
 .choix button:hover{transform:translateY(-2px)}.choix button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
 #etat{margin-top:14px;text-align:center;font-weight:700}#etat:empty{display:none}#etat.err{color:var(--r)}
 .fm .btn:disabled{opacity:.65;cursor:wait}
-.copie{margin-left:auto;border:1px solid #8886;background:none;color:inherit;border-radius:10px;padding:2px 10px;font-size:.75rem}
+#contact .l{background:#2e9e3f12;border:1px solid #2e9e3f26;border-radius:14px;padding:8px 8px 8px 12px;margin-bottom:8px;transition:transform .25s var(--e),border-color .25s,box-shadow .25s}
+#contact .l:hover{transform:translateX(4px);border-color:var(--vc);box-shadow:0 8px 18px #0b3d1d1f}
+#contact .l a{min-width:0;font-weight:600;font-size:.93rem}
+.copie{margin-left:auto;flex:none;width:36px;height:36px;border:0;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#14682f,#2e9e3f);box-shadow:0 4px 10px #14682f55;transition:transform .25s var(--e),background .25s}
+.copie:hover{transform:scale(1.12) rotate(-6deg)}.copie:active{transform:scale(.9)}
+.copie svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.copie.ok{background:#f5c518;color:#1d2a20;animation:hop .4s var(--e)}
+@keyframes hop{50%{transform:scale(1.25)}}
 #toast{position:fixed;left:50%;bottom:90px;z-index:30;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1d2a20;color:#fff;padding:10px 20px;border-radius:30px;transition:.3s}#toast.on{opacity:1;transform:translate(-50%,0)}
 [data-t=dark]{--f:#0d1710;--t:#e6efe4;--m:#a6b8a8;--v:#6fcf7f;--r:#ff6b6f;--o:0 10px 30px #0006;color-scheme:dark}
 [data-t=dark] h2,[data-t=dark] .sous{color:#cdeabf}
@@ -195,7 +198,6 @@ h1 span{background:linear-gradient(90deg,var(--j),#fff3b0,var(--j));background-s
 <div><b data-n="2">2</b><span>implantations : Bobo-Dioulasso et Tougan</span></div>
 </div>
 
-<div class="bande" aria-hidden="true"><div><span>Formation professionnelle</span><span>Transformation agroalimentaire</span><span>Boulangerie-pâtisserie</span><span>Beurre de karité</span><span>Ingénierie de formation</span><span>Appui aux entreprises</span><span>Formation professionnelle</span><span>Transformation agroalimentaire</span><span>Boulangerie-pâtisserie</span><span>Beurre de karité</span><span>Ingénierie de formation</span><span>Appui aux entreprises</span></div></div>
 <section id="apropos"><div class="w">
 <div class="tete"><small>Qui sommes-nous</small><h2>À propos</h2><p>Global Agro Consult SARL est une unité de formation intégrée aux métiers de la production agricole, animale et agroalimentaire, basée à Bobo-Dioulasso. Elle associe la formation, la transformation et la commercialisation de produits agroalimentaires.</p></div>
 <div class="g">
@@ -340,8 +342,9 @@ fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST'
 .then(function(){b.disabled=false;b.textContent='Envoyer la demande'})});
 /* copier les numéros */
 var toast=document.createElement('div');toast.id='toast';toast.setAttribute('role','status');document.body.appendChild(toast);
-$$('#contact a[href^="tel:"],#contact a[href^="mailto:"]').forEach(function(a){var b=document.createElement('button');b.className='copie';b.textContent='Copier';a.parentNode.appendChild(b);
-b.onclick=function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(a.textContent).then(function(){toast.textContent='Copié : '+a.textContent;toast.className='on';setTimeout(function(){toast.className=''},1800)})}});
+$$('#contact a[href^="tel:"],#contact a[href^="mailto:"]').forEach(function(a){var b=document.createElement('button');b.type='button';b.className='copie';b.title='Copier';b.setAttribute('aria-label','Copier '+a.textContent);
+var ic='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';b.innerHTML=ic;a.parentNode.appendChild(b);
+b.onclick=function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(a.textContent).then(function(){toast.textContent='Copié : '+a.textContent;toast.className='on';b.className='copie ok';b.innerHTML='✓';setTimeout(function(){toast.className='';b.className='copie';b.innerHTML=ic},1800)})}});
 })();
 </script>
 </body>
