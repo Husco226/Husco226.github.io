@@ -201,7 +201,7 @@ h1 span{background:linear-gradient(90deg,var(--j),#fff3b0,var(--j));background-s
 .msg{display:grid;gap:4px;border:1px solid #8884;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}.msg p{white-space:pre-wrap}
 .sup{justify-self:start;border:1px solid var(--r);color:var(--r);background:none;border-radius:10px;padding:4px 12px;font-size:.82rem}
 #adm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:16px}.vig{display:grid;gap:6px}.vig img{aspect-ratio:1;width:100%;object-fit:cover;border-radius:10px}
-#adm-info{margin-top:12px;font-weight:700}
+#adm-pub .pub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #9db5a255}#adm-pub b{flex:1 1 100%}#adm-info{margin-top:12px;font-weight:700}
 </style>
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.t=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
 </head>
@@ -425,7 +425,7 @@ new MutationObserver(function(){l.textContent=im.alt}).observe(im,{attributes:tr
 <form id="adm-co"><input name="email" type="email" placeholder="Adresse e-mail" autocomplete="username" required><input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="ok">Se connecter</button></form>
 <div id="adm-zone" hidden><p class="barre"><button type="button" id="t-msg">Messages</button><button type="button" id="t-ph">Photos</button><button type="button" id="adm-out">Déconnexion</button></p>
 <div id="adm-liste"></div>
-<div id="adm-ph" hidden><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button><button type="button" id="adm-suppr" class="ok" hidden>Supprimer la publication</button></form><div id="adm-photos"></div></div></div>
+<div id="adm-ph" hidden><h4>Publications</h4><div id="adm-pub"></div><h4 style="margin-top:18px">Ajouter ou modifier</h4><form id="adm-ajout"><select name="session" aria-label="Session"><option value="session1">Ouahigouya</option><option value="session2">Dï</option><option value="session3">Kampti</option><option value="">Nouvelle session…</option></select><input name="titre" placeholder="Titre de la nouvelle session" hidden><div id="adm-fiche" hidden><input name="dates" placeholder="Dates (ex. : Du 14 au 18 octobre 2024)"><input name="duree" placeholder="Durée (ex. : 5 jours)"><input name="participants" placeholder="Participants (ex. : 20 femmes)"><textarea name="description" rows="4" placeholder="Texte de présentation"></textarea><textarea name="remerciement" rows="3" placeholder="Remerciements"></textarea></div><input name="legende" placeholder="Légende des photos (facultatif)"><input name="fichiers" type="file" accept="image/*" multiple><button class="ok">Enregistrer</button><button type="button" id="adm-suppr" class="ok" hidden>Supprimer la publication</button></form><div id="adm-photos"></div></div></div>
 <p id="adm-info" role="status"></p></div></div>
 <script>
 (function(){
@@ -463,7 +463,27 @@ var lire=function(t){return api('/rest/v1/'+t,{anonyme:true}).catch(function(){r
 Promise.all([lire('sessions?select=*'),lire('photos?select=*&order=id')]).then(function(r){
 r[0].forEach(function(f){fiches[f.nom]=f});
 r[1].forEach(function(p){var g=galerie(p.session,p.legende),b=el('button','','ph'),i=el('img');b.type='button';i.src=url(p.chemin);i.alt=p.legende||'Photo de formation';i.loading='lazy';b.appendChild(i);g.appendChild(b);window.brancher(g)});
+appliquer();
 noms.forEach(function(n){var o=el('option',n);o.value=n;fp.session.insertBefore(o,fp.session.options[fp.session.options.length-1])})});
+
+/* masquer, réactiver, supprimer */
+var fixes={session1:'Boulangerie-pâtisserie à Ouahigouya',session2:'Beurre de karité à Dï',session3:'Riz à Kampti'};
+function appliquer(){[].forEach.call(document.querySelectorAll('#formations article.se'),function(a){var f=fiches[a.dataset.s||a.id]||{},cache=!!(f.masque||f.supprime),l=$('.sauts a[href="#'+a.id+'"]');a.hidden=cache;if(l)l.style.display=cache?'none':''})}
+function publications(){var boite=$('#adm-pub');boite.textContent='Chargement…';
+Promise.all([api('/rest/v1/sessions?select=*'),api('/rest/v1/photos?select=session')]).then(function(r){
+var t={},tous=Object.keys(fixes);r[0].forEach(function(f){t[f.nom]=f});
+r[1].map(function(x){return x.session}).concat(Object.keys(t)).forEach(function(n){if(tous.indexOf(n)<0)tous.push(n)});
+boite.textContent='';
+tous.forEach(function(n){var f=t[n]||{};if(f.supprime)return;
+var c=el('div','','pub'),m=el('button',f.masque?'Réactiver':'Masquer','ok');m.type='button';
+m.onclick=function(){m.disabled=true;marquer(n,{masque:!f.masque}).then(publications).catch(function(x){dire(x.message);m.disabled=false})};
+var sup=supprimer(function(){return effacer(n).then(function(){location.reload()})});sup.className='ok';
+c.append(el('b',(fixes[n]||n)+(f.masque?' (masquée)':'')),m,sup);boite.appendChild(c)})}).catch(function(x){boite.textContent=x.message})}
+function marquer(n,v){v.nom=n;return api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(v)}).then(function(){fiches[n]=Object.assign({},fiches[n],v);appliquer()})}
+function effacer(n){var q='=eq.'+encodeURIComponent(n),debut=fixes[n]?marquer(n,{supprime:true}):Promise.resolve();
+return debut.then(function(){return api('/rest/v1/photos?select=*&session'+q)}).then(function(l){
+return l.reduce(function(a,f){return a.then(function(){return api('/storage/v1/object/photos/'+f.chemin,{method:'DELETE'}).then(function(){return api('/rest/v1/photos?id=eq.'+f.id,{method:'DELETE',headers:{Prefer:'return=representation'}})}).then(function(d){if(!d.length)throw new Error('Suppression refusée : exécutez les scripts SQL.')})})},Promise.resolve())})
+.then(function(){if(!fixes[n])return api('/rest/v1/sessions?nom'+q,{method:'DELETE'})})}
 
 /* panneau administrateur */
 var p=$('#adm'),co=$('#adm-co'),zone=$('#adm-zone'),info=$('#adm-info'),liste=$('#adm-liste'),photos=$('#adm-photos');
@@ -483,7 +503,7 @@ c.append(el('b',m.nom),el('small',new Date(m.cree_le).toLocaleString('fr-FR')),e
 c.append(supprimer(function(){return api('/rest/v1/demandes?id=eq.'+m.id,{method:'DELETE'}).then(function(){c.remove()})}));liste.appendChild(c)})}).catch(function(x){liste.textContent=x.message})}
 function mesPhotos(){photos.textContent='';api('/rest/v1/photos?select=*&order=id.desc').then(function(l){l.forEach(function(f){var c=el('div','','vig'),i=el('img');i.src=url(f.chemin);i.alt=f.legende||'';
 c.append(i,supprimer(function(){return api('/storage/v1/object/photos/'+f.chemin,{method:'DELETE'}).then(function(){return api('/rest/v1/photos?id=eq.'+f.id,{method:'DELETE'})}).then(function(){c.remove();dire('Photo supprimée.')})}));photos.appendChild(c)})}).catch(function(x){dire(x.message)})}
-function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph').setAttribute('aria-pressed',n==='ph');liste.hidden=n!=='msg';$('#adm-ph').hidden=n!=='ph';dire();if(n==='msg')messages();else mesPhotos()}
+function onglet(n){$('#t-msg').setAttribute('aria-pressed',n==='msg');$('#t-ph').setAttribute('aria-pressed',n==='ph');liste.hidden=n!=='msg';$('#adm-ph').hidden=n!=='ph';dire();if(n==='msg')messages();else{publications();mesPhotos()}}
 $('#t-msg').onclick=function(){onglet('msg')};$('#t-ph').onclick=function(){onglet('ph')};
 function reduire(f){return new Promise(function(ok,non){var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var k=Math.min(1,1200/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,'image/jpeg',.8)};i.onerror=function(){non(new Error('Image illisible : '+f.name))};i.src=u})}
 var fp=$('#adm-ajout'),boiteFiche=$('#adm-fiche'),champs=['dates','duree','participants','description','remerciement'];
@@ -509,6 +529,7 @@ var renomme=!fixe&&ancien&&s!==ancien;
 var avecFiche=!boiteFiche.hidden&&(renomme||champs.some(function(c){return fiche[c]||(fiches[ancien]||{})[c]}));
 if(!fs.length&&!avecFiche&&!renomme){dire('Ajoutez des photos ou remplissez les informations.');return}
 b.disabled=true;
+if(renomme&&(fiches[ancien]||{}).masque)fiche.masque=true;
 var ecrire=function(){return avecFiche?api('/rest/v1/sessions?on_conflict=nom',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fiche)}).then(function(){fiches[s]=fiche}):Promise.resolve()};
 var debut=renomme?renommer(ancien,s).then(ecrire).then(function(){return api('/rest/v1/sessions?nom'+filtre(ancien),{method:'DELETE'})}):ecrire();
 fs.reduce(function(avant,f){return avant.then(function(){dire('Envoi de la photo '+(++n)+' sur '+fs.length+'…');var c=Date.now()+'-'+n+'.jpg';
